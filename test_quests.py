@@ -59,3 +59,32 @@ class JournalTest(unittest.TestCase):
         entry = quests.compare(quests.state(self.db, 'A'), guide)['Quest']
         self.assertEqual(entry['pages'], [1, 2])
         self.assertEqual(entry['status'], 'active')
+
+    def test_manual_progress(self):
+        import json
+        self.patch({'active': {'Quest': {'stage': 'first'}}})
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+            path = Path(tmp) / 'conf.json'
+            step = {'id': 98, 'currentStep': 8, 'steps': {'7': {'checkboxes': [0, 2]}}}
+            profile = {'name': 'A', 'id': 'one', 'progresses': [step]}
+            other = {'name': 'B', 'id': 'two', 'progresses': []}
+            def capture():
+                original = json.dumps({'profiles': [other, profile], 'profileInUse': 'two'})
+                path.write_text(original)
+                delta = quests.pull(self.db, 'A', path)
+                self.assertEqual(path.read_text(), original)
+                return delta
+            self.assertEqual(capture()['98']['after']['page'], 9)
+            self.assertEqual(capture(), {})
+            step['currentStep'] = 2
+            step['steps']['7']['checkboxes'] = [2]
+            self.assertEqual(capture()['98']['after'], {'page': 3, 'checks': {'8': [2]}})
+            self.assertEqual(quests.state(self.db, 'a')['quest']['status'], 'active')
+            self.assertEqual(quests.snapshots(self.db, 'b'), [])
+            profile['id'] = 'new'
+            with self.assertRaises(ValueError):
+                capture()
+            path.write_text('{')
+            with self.assertRaises(ValueError):
+                quests.pull(self.db, 'A', path)
+            self.assertEqual(len(quests.snapshots(self.db, 'A', True)), 2)
