@@ -1,0 +1,1 @@
+For Dofus screenshots, quest tracking and Ganymede updates, follow [.agents/skills/dofus-quests/SKILL.md](.agents/skills/dofus-quests/SKILL.md). Keep all character records, screenshots, app configs and backups private and outside Git.

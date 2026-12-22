@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dofus Quests"
+  short_description: "Track quest screenshots by character and compare guides"
+  default_prompt: "Use $dofus-quests to update my character from these new screenshots."
