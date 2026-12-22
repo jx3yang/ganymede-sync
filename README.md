@@ -26,3 +26,25 @@ python3 quests.py guide "My character" "$(dirname "$GANYMEDE_CONFIG")/guides/98.
 ```
 
 Moving through a guide does not establish quest completion. Guide comparison uses exact normalized quest tags. See the [skill](.agents/skills/dofus-quests/SKILL.md) for correction and recovery commands. Back up journal.sqlite3 privately while the tool is idle. Run tests with `python3 -m unittest -v`.
+
+## Live companion for the French Dofus client
+
+Use a normal WSL terminal with Windows interop enabled. Run from this repository so the companion uses the same journal as Codex. Register the character as `Name; Class` matching the game window title. The companion reads the foreground Dofus Release window, switches between registered characters and skips unknown ones. It does not click, type or modify game files.
+
+```sh
+python3 probe.py
+python3 companion.py
+```
+
+The first command counts possible quest markers in current and rotated launcher logs and checks the installed French notification templates. No raw log text is printed. The second command previews OCR. Bring Dofus to the foreground, open **Quêtes**, choose **En cours** or **Terminées**, and leave a quest selected until the terminal reports it. Stop with Ctrl+C. To save observations, run this instead.
+
+```sh
+python3 companion.py --apply
+```
+
+The companion reads Ganymede when it first recognizes a character and refreshes approximately every 30 seconds while visible. Preview can refresh these snapshots. Only apply mode saves OCR observations. Review them with `python3 companion.py --recent "Name; Class"`. Timestamps are UTC.
+
+- Two matching reads of the selected quest, highlighted tab and visible objectives can add an active quest or record completion. Only unique normalized titles from the installed French catalog qualify. Existing completed quests stay completed. Objective text and ticks are separate observations, so a misread number cannot replace manually confirmed details.
+- Quest notifications are hints. Chat can look like a notification. Verify by opening the journal entry. Leaving the panel closed can miss progress, and a cropped, obscured or unusually scaled panel may fail recognition.
+- Windows PowerShell 5.1 uses local Windows OCR. French is preferred, then English or the OS default. The screen rectangle can include overlays, so keep other windows clear. Raw OCR frames travel through a local pipe and can contain chat. Do not redirect them to a public file. The companion saves no images and sends nothing over the network.
+- The catalog decoder targets the observed Unity 3.8 bundle format. Pass `--content PATH` to point to another Dofus installation's `Dofus_Data/StreamingAssets/Content` folder. Unknown bundle layouts stop the reader. Catalog names describe quests available in the game and carry no character progress.
