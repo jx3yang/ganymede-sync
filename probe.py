@@ -88,13 +88,8 @@ def main():
     parser.add_argument('--logs', type=Path, help='Folder with current and rotated Dofus logs')
     parser.add_argument('--fr-bin', type=Path, help='French game localization file')
     args = parser.parse_args()
-    # Under WSL use the same Windows user as the journal when available.
-    config = os.environ.get('GANYMEDE_CONFIG')
-    if not config and os.name != 'nt' and Path(__file__).with_name('quests.py').is_file():
-        from quests import CONFIG
-        config = CONFIG
-    roaming = Path(config).parent.parent if config else Path(os.environ.get('APPDATA', '.'))
-    local = Path(os.environ.get('LOCALAPPDATA', roaming.parent / 'Local'))
+    roaming = Path(os.environ['APPDATA'])
+    local = Path(os.environ['LOCALAPPDATA'])
     result = probe(args.logs or roaming / LOGS, args.fr_bin or local / FR_BIN)
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result['files'] and not result['unreadable'] else 1

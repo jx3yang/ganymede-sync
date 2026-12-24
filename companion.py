@@ -161,16 +161,8 @@ class Watcher:
 
 def frames():
     script = Path(__file__).with_name('capture.ps1').resolve()
-    if os.name == 'nt':
-        path = str(script)
-    else:
-        try:
-            path = subprocess.check_output(['wslpath', '-w', str(script)], text=True,
-                                           stderr=subprocess.PIPE).strip()
-        except (OSError, subprocess.CalledProcessError):
-            raise SystemExit('Windows interop unavailable. Run in a normal WSL terminal or use --stdin.')
     cmd = ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-           '-File', path]
+           '-File', str(script)]
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, encoding='utf-8-sig') as proc:
         try:
             for line in proc.stdout:
@@ -201,8 +193,7 @@ def main():
     from local_catalog import load
     content = args.content
     if not content:
-        local = (Path(os.environ['LOCALAPPDATA']) if os.name == 'nt'
-                 else quests.CONFIG.resolve().parent.parent.parent / 'Local')
+        local = Path(os.environ['LOCALAPPDATA'])
         content = local / 'Ankama/Games/dofus/Dofus_Data/StreamingAssets/Content'
     names = index(load(content).values())
     # Prefer existing spelling when the journal uses typographic punctuation.

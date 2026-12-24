@@ -13,7 +13,7 @@ import unicodedata
 DB = Path(__file__).with_name('journal.sqlite3')
 
 
-ROAMING = Path(os.environ.get('APPDATA', '/mnt/c/Users/jixiy/AppData/Roaming'))
+ROAMING = Path(os.environ['APPDATA'])
 CONFIG = Path(os.environ.get('GANYMEDE_CONFIG', ROAMING / 'com.ganymede.ganymede-app/conf.json'))
 
 
